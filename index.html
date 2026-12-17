@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#111717" />
+    <meta name="description" content="Breakwater — tactical browser FPS set in a rain-soaked port district." />
+    <title>BREAKWATER — Tactical FPS</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas" aria-label="3D game view"></canvas>
+      <div class="vignette"></div>
+
+      <section id="menu-screen" class="screen menu-screen">
+        <header class="topbar">
+          <a class="brand" href="#" aria-label="Breakwater home">
+            <span class="brand-mark"><i></i><i></i><i></i></span>
+            <span class="brand-copy"><small>FIELD OPERATIONS</small><strong>BREAKWATER</strong></span>
+          </a>
+          <nav class="main-nav" aria-label="Main menu">
+            <button class="nav-link active" data-nav="play">Играть</button>
+            <button class="nav-link" data-nav="loadout">Арсенал</button>
+            <button class="nav-link" data-nav="profile">Оперативник</button>
+          </nav>
+          <div class="topbar-right">
+            <span class="online-status"><i></i> LOCAL BUILD</span>
+            <button id="open-settings" class="icon-button" aria-label="Настройки">⚙</button>
+          </div>
+        </header>
+
+        <main class="menu-layout">
+          <div class="menu-copy">
+            <div class="eyebrow"><span class="line"></span> ОПЕРАЦИЯ 07 / ЧЕРНОМОРЬЕ</div>
+            <h1>ПОСЛЕДНИЙ<br /><em>ВЫХОД</em></h1>
+            <p class="menu-lead">Портовый район перекрыт. Задача проста: зайти, выполнить цель и вывести команду.</p>
+            <div class="mission-row">
+              <div><small>КАРТА</small><strong>Портовый район</strong></div>
+              <div><small>ПОГОДА</small><strong>Дождь · сумерки</strong></div>
+              <div><small>СЛОЖНОСТЬ</small><strong>Тактическая</strong></div>
+            </div>
+            <div class="mode-pills" role="group" aria-label="Игровой режим">
+              <button class="mode-pill active" data-mode="competitive">Соревновательный</button>
+              <button class="mode-pill" data-mode="deathmatch">Deathmatch</button>
+            </div>
+            <div class="team-choice" role="group" aria-label="Команда">
+              <button class="team-card active" data-team="ct"><span class="team-icon ct-icon">C</span><span><small>КОМАНДА</small><strong>Защита</strong></span></button>
+              <button class="team-card" data-team="t"><span class="team-icon t-icon">T</span><span><small>КОМАНДА</small><strong>Атака</strong></span></button>
+            </div>
+            <div class="menu-actions">
+              <button id="start-match" class="primary-button"><span>НАЧАТЬ ТРЕНИРОВКУ</span><b>↗</b></button>
+              <button id="open-network" class="secondary-button"><span class="secondary-dot"></span>Приватная комната</button>
+            </div>
+            <div class="menu-note"><span class="keycap">W A S D</span> движение <span class="sep"></span><span class="keycap">ЛКМ</span> огонь <span class="sep"></span><span class="keycap">B</span> закупка</div>
+          </div>
+
+          <aside class="mission-panel">
+            <div class="panel-top"><span>BRIEFING / 01</span><span class="panel-bars"><i></i><i></i><i></i></span></div>
+            <div class="panel-map">
+              <svg viewBox="0 0 280 155" role="img" aria-label="Схема карты">
+                <path class="map-road" d="M13 126 L83 78 L141 88 L258 26" />
+                <path class="map-road thin" d="M40 140 L104 94 L103 35 M142 88 L195 131 M194 60 L222 104" />
+                <path class="map-block" d="M25 28h51v30H25zM89 15h42v43H89zM155 16h49v29h-49zM210 86h44v38h-44zM72 106h45v35H72z" />
+                <path class="map-water" d="M218 4h58v147h-58z" />
+                <circle class="map-site site-a" cx="108" cy="79" r="8" /><text x="104" y="82">A</text>
+                <circle class="map-site site-b" cx="181" cy="92" r="8" /><text x="177" y="95">B</text>
+                <path class="map-player" d="M49 98l7-12 7 12z" />
+              </svg>
+              <div class="map-legend"><span><i class="legend-a"></i> ТОЧКА A</span><span><i class="legend-b"></i> ТОЧКА B</span><span><i class="legend-water"></i> ВОДА</span></div>
+            </div>
+            <div class="panel-brief">
+              <div class="brief-title"><span class="brief-mark">!</span><strong>ЗАДАЧА РАУНДА</strong></div>
+              <p>Атака: установите заряд на A или B.<br />Защита: остановите атаку или обезвредьте заряд.</p>
+            </div>
+            <div class="panel-footer"><span>10 ОПЕРАТИВНИКОВ</span><span>МИКС: БОТЫ</span></div>
+          </aside>
+        </main>
+
+        <footer class="menu-footer"><span>BREAKWATER / ПОЛЕВОЙ ПРОТОТИП 0.1</span><span>СЕРВЕР: ЛОКАЛЬНЫЙ <i class="footer-online"></i></span><span>НЕЗАВИСИМЫЙ ПРОЕКТ</span></footer>
+      </section>
+
+      <section id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-top">
+          <div class="team-score ct-score"><b>CT</b><strong id="score-ct">0</strong></div>
+          <div class="round-clock"><span id="round-phase">BUY PHASE</span><strong id="round-timer">00:15</strong><small id="objective-label">ЗАЩИТИТЕ ТОЧКИ</small></div>
+          <div class="team-score t-score"><strong id="score-t">0</strong><b>T</b></div>
+          <div class="radar"><div class="radar-ring ring-a"></div><div class="radar-ring ring-b"></div><div class="radar-sweep"></div><span class="radar-center"></span><span class="radar-a">A</span><span class="radar-b">B</span><div id="radar-dots"></div></div>
+          <div id="kill-feed" class="kill-feed"></div>
+        </div>
+
+        <div class="hud-bottom">
+          <div class="health-cluster"><div class="hud-icon shield">+</div><div><small>СОСТОЯНИЕ</small><div class="stat-line"><strong id="health-value">100</strong><span class="bar"><i id="health-bar"></i></span></div><div class="stat-line armor-line"><small>БРОНЯ</small><strong id="armor-value">100</strong><span class="bar"><i id="armor-bar"></i></span></div></div></div>
+          <div class="crosshair" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+          <div class="weapon-cluster"><div class="weapon-label"><small id="weapon-category">ШТУРМОВАЯ ВИНТОВКА</small><strong id="weapon-name">CAR-4</strong></div><div class="ammo"><strong id="ammo-current">30</strong><span>/</span><small id="ammo-reserve">90</small></div><div class="money" id="money-value">$3 700</div></div>
+        </div>
+        <div class="objective-prompt hidden" id="objective-prompt"><span class="keycap">E</span><span id="objective-prompt-text">УСТАНОВИТЬ ЗАРЯД</span></div>
+        <div class="center-toast hidden" id="center-toast"></div>
+        <div class="pause-strip"><span>ESC</span> — меню паузы <span class="pause-divider">|</span><span>H</span> — таблица счёта</div>
+      </section>
+
+      <section id="buy-modal" class="modal hidden">
+        <div class="modal-card buy-card">
+          <div class="modal-header"><div><small>BUY PHASE / 01</small><h2>СНАРЯЖЕНИЕ</h2></div><div class="buy-money">БАЛАНС <strong id="buy-money">$3 700</strong></div><button class="close-modal" data-close="buy">×</button></div>
+          <div class="buy-grid" id="buy-grid"></div>
+          <div class="buy-footer"><span>Нажмите <b>B</b>, чтобы закрыть. Покупка доступна только в начале раунда.</span><button id="buy-done" class="primary-button small-button">ГОТОВО <b>↗</b></button></div>
+        </div>
+      </section>
+
+      <section id="network-modal" class="modal hidden">
+        <div class="modal-card network-card">
+          <div class="modal-header"><div><small>PRIVATE LOBBY / LOCAL HOST</small><h2>ПРИВАТНАЯ КОМНАТА</h2></div><button class="close-modal" data-close="network">×</button></div>
+          <p>Подключите друзей к серверу, запущенному на вашем компьютере или в локальной сети.</p>
+          <label>КОД КОМНАТЫ<input id="room-code" maxlength="12" value="PORT-07" /></label>
+          <label>АДРЕС СЕРВЕРА<input id="server-address" value="ws://localhost:8787/ws" /></label>
+          <div class="network-actions"><button id="host-room" class="primary-button"><span>СОЗДАТЬ КОМНАТУ</span><b>↗</b></button><button id="join-room" class="secondary-button">ПРИСОЕДИНИТЬСЯ</button></div>
+          <div id="network-status" class="network-status">Сервер не подключён. Запустите <code>node server.mjs</code>.</div>
+        </div>
+      </section>
+
+      <section id="settings-modal" class="modal hidden">
+        <div class="modal-card settings-card">
+          <div class="modal-header"><div><small>PLAYER CONFIGURATION</small><h2>НАСТРОЙКИ</h2></div><button class="close-modal" data-close="settings">×</button></div>
+          <div class="settings-grid">
+            <label>ЧУВСТВИТЕЛЬНОСТЬ МЫШИ <strong id="sensitivity-readout">0.85</strong><input id="sensitivity-setting" type="range" min="0.25" max="2.2" step="0.05" value="0.85" /></label>
+            <label>ГРОМКОСТЬ <strong id="volume-readout">55%</strong><input id="volume-setting" type="range" min="0" max="100" step="1" value="55" /></label>
+            <label>ПОЛЕ ЗРЕНИЯ <strong id="fov-readout">90°</strong><input id="fov-setting" type="range" min="75" max="110" step="1" value="90" /></label>
+            <label>ГРАФИКА<select id="quality-setting"><option value="high">Высокая</option><option value="medium">Средняя</option><option value="low">Низкая</option></select></label>
+          </div>
+          <button id="settings-done" class="primary-button small-button">СОХРАНИТЬ <b>↗</b></button>
+        </div>
+      </section>
+
+      <section id="scoreboard-modal" class="modal hidden">
+        <div class="modal-card scoreboard-card"><div class="modal-header"><div><small>ROUND RESULTS</small><h2>ТАБЛИЦА СЧЁТА</h2></div><button class="close-modal" data-close="scoreboard">×</button></div><div id="scoreboard-content"></div></div>
+      </section>
+
+      <section id="pause-modal" class="modal hidden">
+        <div class="modal-card pause-card"><div class="modal-header"><div><small>BREAKWATER / FIELD OPS</small><h2>ПАУЗА</h2></div><button class="close-modal" data-close="pause">×</button></div><p>Текущий раунд приостановлен.</p><div class="pause-actions"><button id="resume-match" class="primary-button"><span>ПРОДОЛЖИТЬ</span><b>↗</b></button><button id="return-menu" class="secondary-button">В ГЛАВНОЕ МЕНЮ</button></div></div>
+      </section>
+
+      <div id="toast" class="toast hidden"></div>
+      <div id="loading" class="loading-screen"><div class="loading-mark"><i></i><i></i><i></i></div><span>ЗАГРУЗКА ОПЕРАЦИИ</span><div class="loading-progress"><i></i></div></div>
+    </div>
+  </body>
+</html>
+
