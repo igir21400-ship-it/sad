@@ -168,4 +168,3 @@ export function actorFromObject(object) {
   return null;
 }
 
-

@@ -118,4 +118,3 @@ export function createFirstPersonHands(team = 'ct') {
   return g;
 }
 
-

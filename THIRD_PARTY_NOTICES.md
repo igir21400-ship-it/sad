@@ -6,4 +6,3 @@ The application loads Three.js 0.187.0 from jsDelivr at runtime. Three.js is dis
 
 No other runtime package is used by this prototype. The game artwork and procedural assets are project-specific.
 
-

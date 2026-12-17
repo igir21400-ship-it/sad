@@ -413,4 +413,3 @@ export function stepRain(rain, delta, cameraPosition) {
   rain.mesh.geometry.attributes.position.needsUpdate = true;
 }
 
-

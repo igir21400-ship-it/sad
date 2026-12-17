@@ -72,4 +72,3 @@ test('clock formatting never returns negative time', () => {
   assert.equal(formatClock(-3), '00:00');
 });
 
-

@@ -16,4 +16,3 @@ try {
   loading.querySelector('.load-error span').textContent = error?.message || 'WebGL не поддерживается этим браузером.';
 }
 
-
